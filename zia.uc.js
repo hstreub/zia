@@ -6832,7 +6832,6 @@
     } catch (err) {
       noteError("zen defaults: set", err);
     }
-    set("zia.install-count", true);
     for (const feature of FEATURES) {
       set(`zia.features.${feature}`, true);
     }
@@ -22875,7 +22874,6 @@ function ziaGlow(container, { dark = true, cornerShape = "" } = {}) {
     "extensions.downloads.openai_compat_base_url": ["Endpoint address", ""],
     "extensions.downloads.openai_compat_model": ["Endpoint model", ""],
     "extensions.downloads.enable_debug": ["Renaming log", ""],
-    "zia.install-count": ["Count this install", "Once a day, with nothing about you or your browsing. Helps show how many use Zia."],
     "zia.welcome.show": ["Tour after updates", "Shows the welcome tour when an update brings something new."],
     "zia.welcome.again": ["Show the welcome tour", "Turns itself back off."],
     "zia.welcome.whats-new-again": ["Show what's new", "For this version. Turns itself back off."],
@@ -23264,40 +23262,6 @@ function ziaGlow(container, { dark = true, cornerShape = "" } = {}) {
     });
   }
 
-  // How many use Zia (on unless switched off, zia.install-count): once a day a tiny file is
-  // downloaded from the repository's "install-count" release, and GitHub counts its downloads.
-  // Nothing is sent, no ID and no settings; all that's kept is the day it last counted, here.
-  // A daily Action (install-count.yml) writes the total down, so a day's rise is about how many
-  // installs were in use that day.
-  const INSTALL_COUNT_URL = "https://github.com/z1n-k/zia/releases/download/install-count/ping.txt";
-  const INSTALL_COUNT_DAY = "zia.install-count.day";
-
-  function countInstallToday() {
-    if (!Services.prefs.getBoolPref("zia.install-count", true) || window.PrivateBrowsingUtils?.isWindowPrivate(window)) {
-      return;
-    }
-    const today = new Date().toISOString().slice(0, 10);
-    const last = Services.prefs.getStringPref(INSTALL_COUNT_DAY, "");
-    if (last === today) {
-      return;
-    }
-    // (marked before it's sent: every window checks, and only the first may count; put back
-    // if it didn't get through, so a later check tries again)
-    Services.prefs.setStringPref(INSTALL_COUNT_DAY, today);
-    fetch(INSTALL_COUNT_URL, { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-      })
-      .catch(() => Services.prefs.setStringPref(INSTALL_COUNT_DAY, last));
-  }
-
-  // a minute after the window opens, and every few hours for a window left open for days
-  function watchInstallCount() {
-    setTimeout(countInstallToday, 60 * 1000);
-    setInterval(countInstallToday, 4 * 60 * 60 * 1000);
-  }
   // ---------- Links in Glance (zia.glance.links, #592): with it on, a plain click on a link
   // opens it in Glance, every link or only those to another site, and Shift+click opens it in
   // a new tab. ZiaChild takes the click in the page; here it's checked again (the setting, a web
@@ -24096,7 +24060,6 @@ function ziaGlow(container, { dark = true, cornerShape = "" } = {}) {
     safely("loadTidyDownloads", loadTidyDownloads);
     safely("watchLiquidGlass", watchLiquidGlass);
     safely("fixSettingsConditions", fixSettingsConditions);
-    safely("watchInstallCount", watchInstallCount);
 
     updateColor();
     updateTitle();

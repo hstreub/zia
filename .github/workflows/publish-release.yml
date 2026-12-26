@@ -1,30 +1,45 @@
 name: Publish release
 
-# When a release is merged (theme.json's version has no release yet), it's
-# published straight away: tagged at the merge, with its changelog section as
-# the notes. Merging is the only step; nothing can be published before it.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact version in theme.json (X.Y.Z without v)
+        required: true
+        type: string
 
 permissions:
   contents: write
 
+concurrency: publish-release
+
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Publish this version if it's new
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check version, tag, build and release notes
         env:
-          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
         run: |
-          version=$(jq -r .version theme.json)
-          if gh release view "v$version" >/dev/null 2>&1; then
-            echo "v$version is already released"
-            exit 0
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$VERSION" == "$(jq -er .version theme.json)" ]]
+          if git show-ref --verify --quiet "refs/tags/v$VERSION"; then
+            echo "Tag v$VERSION already exists" >&2
+            exit 1
           fi
           scripts/build.sh --check
-          awk -v v="$version" 'index($0, "## [" v "]") == 1 { f = 1; next } /^## \[/ { f = 0 } f' CHANGELOG.md > notes.md
-          [ -s notes.md ] || { echo "CHANGELOG.md has no section for $version" >&2; exit 1; }
-          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes-file notes.md --latest
+          node --check zia.uc.js
+          jq -e 'type == "array"' preferences.json >/dev/null
+          awk -v v="$VERSION" '/^## \[/ { if (seen++) exit; if (index($0, "## [" v "]") != 1) exit 1; next } seen { print }' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md
+      - name: Publish the checked commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file notes.md --latest

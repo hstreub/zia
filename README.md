@@ -266,8 +266,6 @@ Open **Zia Settings** from the **⋯** menu, or find them under Zia in Sine. Alm
 | AI service | Mistral AI |
 | The service's key, model and address | Per service |
 | Renaming log | Off |
-| **Install count** | — |
-| Count this install | On |
 | **Welcome tour** | — |
 | Tour after updates | On |
 | Show the welcome tour | Off |
@@ -304,7 +302,6 @@ Mostly as defaults, so a value you set yourself in `about:config` is kept. The e
 ## Good to know
 
 - Zia is tested on macOS, Windows and Linux, and looks its best in dark mode.
-- **Install count:** once a day, Zia downloads a tiny file from the original `z1n-k/zia` repository. GitHub counts the download. Zia includes no installation ID or browsing history in the request. Turn it off with **Count this install** in Zia Settings.
 - Other mods may conflict. If something looks off, turn them off and add them back one at a time.
 
 <details>
@@ -318,5 +315,12 @@ Zia follows your system's reduced motion setting. To let Zen animate anyway, add
 <summary>For developers</summary>
 
 `zia.uc.js` and `chrome.css` are built from the parts in `src/js` and `src/css`, one file per feature. Edit the parts, then run `scripts/build.sh`. Run `scripts/build.sh --check` to verify both generated files before pushing.
+
+### Preparing a release
+
+1. Add release notes under `## [Unreleased]` at the top of `CHANGELOG.md`. Create the section if needed.
+2. With Git and jq installed, run `scripts/release.sh X.Y.Z` with a new version. This updates the version and Sine timestamp, dates the notes and rebuilds the bundles.
+3. Review the diff, run `scripts/build.sh --check` and test in Zen before merging to `main`. Sine can see the new metadata on `main` before a GitHub release is published.
+4. After the build check passes, open **Actions → Publish release → Run workflow** on `main`. Enter the exact version without the `v` prefix. This creates a public release and tag at the selected commit.
 
 </details>
