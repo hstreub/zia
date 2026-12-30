@@ -4,7 +4,9 @@ Every release of Zia, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.122.29] — 2026-12-30
+
+This is the first release of the [maintained fork](https://github.com/hstreub/zia) of [z1n-k/zia](https://github.com/z1n-k/zia). If you still use the original, install `hstreub/zia` in Sine to receive updates from this fork.
 
 ### Fixed
 
