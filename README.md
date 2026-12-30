@@ -214,7 +214,7 @@ Open **Zia Settings** from the **⋯** menu, or find them under Zia in Sine. Alm
 | Split essentials | On |
 | **Sidebar and folders** | — |
 | Sidebar text size | Default |
-| Space name and icon | At the top of the sidebar |
+| Space name and icon | At the top of the sidebar. The name hides when only the icon fits and returns when there’s room. |
 | Space switcher as dots | Off |
 | Springy folders | On |
 | Folder colour on hover only | Off |

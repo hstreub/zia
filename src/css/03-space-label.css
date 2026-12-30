@@ -1,12 +1,13 @@
 #zia-workspace-slot {
   display: flex;
   flex: 1;
-  min-width: min(max-content, 100%);
+  min-width: 0;
+  container: zia-space / inline-size;
   align-items: center;
   -moz-window-dragging: drag;
 
   & > .zen-current-workspace-indicator {
-    max-width: 100% !important;
+    max-width: calc(100% - var(--zia-space-name-nudge)) !important;
     min-height: var(--zia-space-pill-height) !important;
     max-height: var(--zia-space-pill-height) !important;
     padding: 0 !important;
@@ -25,7 +26,7 @@
 
     flex: 0 0 auto !important;
     width: max-content !important;
-    min-width: max-content !important;
+    min-width: 0 !important;
 
     /* Only the name's pill (and the space's icon under it) is clickable:
        Zen folds the space on a click anywhere in this box, and it reached
@@ -86,10 +87,15 @@
   transform: rotate(0deg);
 }
 
-/* Optional: the space's icon only, its name hidden. The top row is as wide
-   as the name, so a long one widened the sidebar and it changed size from
-   space to space; with no icon, nothing is left to show. Or neither, hidden
-   (the spaces at the foot of the sidebar keep their icons). */
+/* Leave the buttons in place even when there isn't room for the 16px
+   icon, its two 8px insets and the space name's leading offset. */
+@container zia-space (width < 36px) {
+  #zia-workspace-slot > .zen-current-workspace-indicator {
+    visibility: hidden !important;
+  }
+}
+
+/* The explicit icon-only and hidden choices also apply at full width. */
 @media -moz-pref("zia.sidebar.space-label", "none") {
   #zia-space-label {
     display: none !important;
@@ -100,11 +106,6 @@
   #zia-space-label {
     & > .zia-space-name {
       display: none;
-    }
-
-    &[zia-has-icon]::before,
-    & > .zia-space-svg {
-      margin-inline-end: 0 !important;
     }
 
     &:not([zia-has-icon], [zia-has-svg]) {
@@ -142,11 +143,36 @@
 :root:not([zia-space-name-in-list], [customizing]) #zen-sidebar-top-buttons:has(> #zia-workspace-slot:is(:not([zia-blank]), .titlebar-buttonbox-container + *)) {
   & #zen-sidebar-top-buttons-customization-target {
     flex: 0 1 auto !important;
+    /* Zen's XUL flex="1" can still take half the row. */
+    max-width: max-content !important;
   }
 
   & #zen-sidebar-top-buttons-separator {
     width: 0 !important;
     min-width: 0 !important;
     flex: 0 !important;
+  }
+}
+
+/* Beside the macOS window controls, even the buttons alone can be wider
+   than a narrow sidebar. Give them their natural width first, then let
+   them shrink together once the space label has yielded the whole row. */
+:root[zen-sidebar-expanded]:not([zia-space-name-in-list], [customizing])
+  #zen-sidebar-top-buttons:has(> .titlebar-buttonbox-container:first-child + #zia-workspace-slot) {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content) auto;
+
+  & > #zia-workspace-slot {
+    grid-column: 2;
+  }
+
+  & > #zen-sidebar-top-buttons-customization-target {
+    grid-column: 3;
+    min-width: 0;
+
+    & :is(#PanelUI-button, #PanelUI-menu-button, #zen-toggle-compact-mode, #back-button, #forward-button,
+          #stop-reload-button, #reload-button, #stop-button) {
+      min-width: 0 !important;
+    }
   }
 }

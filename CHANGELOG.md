@@ -6,6 +6,10 @@ Every release of Zia, newest first. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Narrow sidebars keep the navigation and menu buttons in view. The space name gives way to its icon and returns when it fits again. Spaces without an icon show a shortened name.
+
 ### Removed
 
 - Zia no longer sends a daily request to count installations. The associated setting has been removed.

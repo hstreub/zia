@@ -613,6 +613,8 @@
   flex: 0 0 auto;
   width: max-content;
   max-width: 100%;
+  box-sizing: border-box;
+  column-gap: var(--zia-space-icon-gap);
   padding: 0 8px;
   height: var(--zia-space-pill-height);
   /* Dia's space name, fitted off its pill edge by edge: a squircle,
@@ -621,16 +623,34 @@
   corner-shape: superellipse(1.5) !important;
   font-weight: 600;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: clip;
   -moz-window-dragging: no-drag;
+
+  /* Keep the icon on a full-height first line. When the entire name
+     won't fit beside it, it wraps below the clipped pill as one unit.
+     The browser reflows it automatically as toolbar buttons come and go. */
+  &:is([zia-has-icon], [zia-has-svg]) {
+    flex-wrap: wrap;
+    align-content: flex-start;
+
+    & > .zia-space-name {
+      flex: none;
+    }
+  }
+
+  &:not([zia-has-icon], [zia-has-svg]) > .zia-space-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 #zia-space-label[zia-has-icon]::before {
   content: attr(zia-icon);
   font-size: 16px;
   line-height: 1;
-  margin-inline-end: var(--zia-space-icon-gap);
+  display: grid;
+  place-items: center;
+  height: 100%;
 }
 
 #zia-space-label > .zia-space-svg {
@@ -639,8 +659,7 @@
   align-items: center;
   justify-content: center;
   width: 16px;
-  height: 16px;
-  margin-inline-end: var(--zia-space-icon-gap);
+  height: 100%;
   color: inherit;
 }
 

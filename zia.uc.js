@@ -22810,7 +22810,7 @@ function ziaGlow(container, { dark = true, cornerShape = "" } = {}) {
     "zia.essentials.fill-row": ["Stretch the last essential", "It fills the rest of its row."],
     "zia.essentials.split": ["Split essentials", "Drag a two-site split onto the essentials. Experimental."],
     "zia.sidebar.text-size": ["Sidebar text size", ""],
-    "zia.sidebar.space-label": ["Space name and icon", "Where the open space's name and icon show. Hidden, or the icon only, the spaces at the foot of the sidebar keep their icons."],
+    "zia.sidebar.space-label": ["Space name and icon", "At the top, the name hides when only the icon fits and returns as the sidebar widens. The icons at the foot of the sidebar stay in place."],
     "zia.spaces.collapse-icons": ["Space switcher as dots", "The spaces at the foot of the sidebar show as dots, with the open space's icon. Each icon shows as you point at it."],
     "zia.folders.zia-look": ["Zia folders", "Off: Zen's own."],
     "zia.folders.bounce": ["Springy folders", "Folders open and close with a spring."],
